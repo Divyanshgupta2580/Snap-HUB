@@ -266,21 +266,17 @@ export function GalleryView({ album, token, media: initialMedia, collections }: 
 
       {uploadOpen && album.allowGuestUploads && <section className="guest-upload-panel">
         <div className="panel-heading"><div><span><ImageUp /></span><div><h2>Share your memories</h2><p>Photos and videos can be reviewed by the host before everyone sees them.</p></div></div><button onClick={closeUploadPanel} disabled={uploading} aria-label="Close upload"><X /></button></div>
-        <form onSubmit={upload}>
+        <form onSubmit={upload} aria-describedby="guest-upload-limits guest-upload-batch"
+          onChange={(event) => {
+            const input = event.target;
+            if (!(input instanceof HTMLInputElement) || input.name !== "photos") return;
+            const files = input.files;
+            setBatch(files?.length ? { count: files.length, bytes: mediaBatchSize(files) } : null);
+          }}>
           <label>Your name<input name="uploaderName" maxLength={80} placeholder="How should the host know you?" /></label>
           <label>Caption<input name="caption" maxLength={240} placeholder="A short memory or message" /></label>
           {collections.length > 0 && <label>Album<select name="collectionId">{collections.map((collection) => <option key={collection.id} value={collection.id}>{collection.name}</option>)}</select></label>}
-          <label className="guest-file-picker">
-            <ImageUp />
-            <span><strong>Choose photos or videos</strong><small>75 MB per file</small></span>
-            <input type="file" name="photos" accept="image/*,video/*" multiple required disabled={uploading}
-              aria-describedby="guest-upload-limits guest-upload-batch" aria-invalid={Boolean(batchError)}
-              onChange={(event) => {
-                const files = event.currentTarget.files;
-                setBatch(files?.length ? { count: files.length, bytes: mediaBatchSize(files) } : null);
-                setUploadFeedback(null);
-              }} />
-          </label>
+          <label className="guest-file-picker"><ImageUp /><span><strong>Choose photos or videos</strong><small>Up to 75 MB each</small></span><input type="file" name="photos" accept="image/*,video/*" multiple required disabled={uploading} onChange={() => setUploadFeedback(null)} /></label>
           <button disabled={uploading || Boolean(batchError)}>{uploading ? "Uploading…" : album.moderationMode === "manual" ? "Send for approval" : "Add to gallery"}</button>
           <p id="guest-upload-limits" className="upload-batch-hint">Up to 20 files and 100 MB per batch.</p>
           <p id="guest-upload-batch" role="status" className={batchError ? "upload-batch-hint upload-batch-error" : "upload-batch-hint"}>

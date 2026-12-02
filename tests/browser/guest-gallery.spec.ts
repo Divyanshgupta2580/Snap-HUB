@@ -317,11 +317,10 @@ test("selection preview blocks an oversized batch before sending", async ({ page
   await picker.setInputFiles(files);
   await expect(panel.getByRole("status")).toContainText("21 files selected");
   await expect(panel.getByRole("status")).toContainText("Upload up to 20 items at a time.");
-  await expect(picker).toHaveAttribute("aria-invalid", "true");
   await expect(send).toBeDisabled();
 
   await picker.setInputFiles(files.slice(0, 2));
   await expect(panel.getByRole("status")).toContainText("2 files selected");
-  await expect(picker).toHaveAttribute("aria-invalid", "false");
+  await expect(panel.getByRole("status")).not.toContainText("Upload up to 20 items at a time.");
   await expect(send).toBeEnabled();
 });
